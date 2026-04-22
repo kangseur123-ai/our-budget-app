@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
+  <meta name="theme-color" content="#e07b54"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+  <meta name="apple-mobile-web-app-title" content="우리 가계부"/>
+  <meta name="mobile-web-app-capable" content="yes"/>
+  <title>우리 가계부</title>
+  <link rel="manifest" href="manifest.json"/>
+  <link rel="apple-touch-icon" href="icon-192.png"/>
+  <link rel="icon" href="icon-192.png"/>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body,#root{height:100%;width:100%}
+    body{font-family:'Noto Sans KR',sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none;background:#faf8f5}
+    #ld{position:fixed;inset:0;background:#faf8f5;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;transition:opacity .5s}
+    #ld.h{opacity:0;pointer-events:none}
+    .ldi{width:72px;height:72px;background:linear-gradient(135deg,#e07b54,#f4c97a);border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:20px;box-shadow:0 8px 30px rgba(224,123,84,.3);animation:p 1.5s infinite}
+    @keyframes p{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+    #ib{display:none;position:fixed;bottom:80px;left:16px;right:16px;background:#2d2520;color:#fff;padding:14px 18px;border-radius:16px;z-index:9000;box-shadow:0 8px 30px rgba(0,0,0,.3);align-items:center;gap:12px;font-size:14px;animation:su .4s}
+    #ib.s{display:flex}
+    #ih{display:none;position:fixed;bottom:80px;left:16px;right:16px;background:#2d2520;color:#fff;padding:16px 18px;border-radius:16px;z-index:9000;box-shadow:0 8px 30px rgba(0,0,0,.3);font-size:13px;animation:su .4s}
+    #ih.s{display:block}
+    #ih ol{padding-left:18px;line-height:2;opacity:.85}
+    @keyframes su{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .bn{background:#e07b54;color:#fff;border:none;padding:8px 16px;border-radius:10px;cursor:pointer;font-weight:700;font-size:13px;font-family:'Noto Sans KR',sans-serif}
+  </style>
+</head>
+<body>
+  <div id="ld">
+    <div class="ldi">💑</div>
+    <div style="font-size:20px;font-weight:700;color:#2d2520;margin-bottom:6px">우리 가계부</div>
+    <div style="font-size:13px;color:#9a8a7a">함께 만들어가는 재정 계획</div>
+  </div>
+  <div id="root"></div>
+
+  <!-- 앱 설치 배너 (Android/Desktop) -->
+  <div id="ib">
+    <span style="font-size:28px;flex-shrink:0">📲</span>
+    <div style="flex:1"><b style="display:block;font-size:15px;margin-bottom:2px">앱으로 설치하기</b><span style="opacity:.75;font-size:12px">홈 화면에 추가하면 앱처럼 사용해요</span></div>
+    <button class="bn" id="ibtn">설치</button>
+    <button style="background:transparent;border:none;color:rgba(255,255,255,.5);font-size:18px;cursor:pointer;padding:4px 8px" id="icl">✕</button>
+  </div>
+
+  <!-- iOS 설치 안내 -->
+  <div id="ih">
+    <b style="display:block;font-size:15px;margin-bottom:6px">📲 홈 화면에 추가하는 방법</b>
+    <ol>
+      <li>하단 공유 버튼(□↑) 탭</li>
+      <li>"홈 화면에 추가" 선택</li>
+      <li>"추가" 버튼 탭</li>
+    </ol>
+    <button class="bn" style="width:100%;margin-top:12px" onclick="document.getElementById('ih').classList.remove('s')">확인</button>
+  </div>
+
+  <!-- ══════════════════════════════════════════
+       🔥 FIREBASE 설정 — 아래 값을 교체하세요!
+       Firebase Console → 프로젝트 설정 → 웹 앱 → SDK 설정에서 복사
+       ══════════════════════════════════════════ -->
+  <script>
+    window.__FIREBASE_CONFIG__ = {
+      apiKey:            "여기에_apiKey_입력",
+      authDomain:        "여기에_authDomain_입력",
+      databaseURL:       "여기에_databaseURL_입력",
+      projectId:         "여기에_projectId_입력",
+      storageBucket:     "여기에_storageBucket_입력",
+      messagingSenderId: "여기에_messagingSenderId_입력",
+      appId:             "여기에_appId_입력"
+    };
+  </script>
+
+  <script>
+    window.__appLoaded = false;
+    setTimeout(function(){
+      if(!window.__appLoaded){
+        var ld=document.getElementById('ld');
+        if(ld){ld.innerHTML='<div style="text-align:center;padding:20px"><div style="font-size:48px;margin-bottom:16px">⚠️</div><div style="font-size:16px;font-weight:700;color:#2d2520;margin-bottom:8px">앱 로딩 실패</div><div style="font-size:13px;color:#9a8a7a;margin-bottom:16px">페이지를 새로고침해주세요</div><button onclick="location.reload()" style="background:#e07b54;color:#fff;border:none;padding:10px 24px;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:Noto Sans KR,sans-serif">새로고침</button></div>';}
+      }
+    }, 5000);
+  </script>
+
+  <script src="bundle.js"></script>
+
+  <script>
+    // 서비스워커 등록
+    if('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+    }
+
+    // PWA 설치 프롬프트
+    let dp=null;
+    const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isSA=window.matchMedia('(display-mode:standalone)').matches||window.navigator.standalone;
+    if(!isSA){
+      if(isIOS){setTimeout(()=>{if(!localStorage.getItem('b_ih')){document.getElementById('ih').classList.add('s');localStorage.setItem('b_ih','1')}},3000)}
+      else{window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;setTimeout(()=>document.getElementById('ib').classList.add('s'),2000)})}
+    }
+    document.getElementById('ibtn').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;document.getElementById('ib').classList.remove('s')};
+    document.getElementById('icl').onclick=()=>document.getElementById('ib').classList.remove('s');
+  </script>
+</body>
+</html>
